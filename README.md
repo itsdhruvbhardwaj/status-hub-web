@@ -25,6 +25,6 @@ docker run --rm -p 127.0.0.1:8080:8080 -e PUBLIC_ORIGIN=http://localhost:8080 st
 
 Open http://localhost:8080 using that exact hostname. For remote deployment set PUBLIC_ORIGIN to the exact HTTPS origin visitors use, including any nonstandard port. PORT defaults to 8080. Serve at the domain root. Static hosting cannot run the backend.
 
-Use an authenticated reverse proxy with TLS, request limits, long timeouts and response buffering disabled. The app has no built-in user authentication. Keep it private. Restrict outbound access to private networks at the host level and limit CPU, memory and temporary disk. Avoid logging download URLs.
+Use an authenticated reverse proxy with TLS, request limits, long timeouts and response buffering disabled. Set STATUS_PASSWORD for HTTP Basic authentication with username madds. Render requires this variable and supplies RENDER_EXTERNAL_URL as the default origin. Use /healthz for health checks. Keep it private. Restrict outbound access to private networks at the host level and limit CPU, memory and temporary disk. Avoid logging download URLs.
 
 The app accepts two simultaneous processing requests. Progress tracks server processing. Browser downloads handle the final transfer. Files are temporary and removed after a transfer attempt or after ten minutes unclaimed. Single-use links cannot resume. Keep one replica because files and tickets are local to the process. History stays in browser storage.

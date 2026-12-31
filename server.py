@@ -2,13 +2,13 @@ import json, os, re, shutil, tempfile, webbrowser, threading
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, quote
-import secrets
+import secrets, base64
 import imageio_ffmpeg, yt_dlp
 
 ROOT = Path(__file__).resolve().parent
 HOSTED = os.getenv('STATUS_HOSTED') == '1'
 PORT = int(os.getenv('PORT','8080')) if HOSTED else 8765
-BASE = os.environ['PUBLIC_ORIGIN'].rstrip('/') if HOSTED else 'http://127.0.0.1:8765'
+BASE = (os.getenv('PUBLIC_ORIGIN') or os.environ['RENDER_EXTERNAL_URL']).rstrip('/') if HOSTED else 'http://127.0.0.1:8765'
 storage = tempfile.TemporaryDirectory() if HOSTED else None
 OUT = Path(storage.name) if HOSTED else Path.home() / 'Downloads' / 'Status Hub'
 FF = Path(shutil.which('ffmpeg')) if HOSTED and os.name != 'nt' else ROOT / '.venv' / 'ffmpeg.exe'
@@ -111,7 +111,23 @@ def process(data, emit=lambda event: None):
             file.rename(dest)
         return dict(name=dest.name, path=str(dest), size=dest.stat().st_size)
 
+PASSWORD = os.getenv('STATUS_PASSWORD') if HOSTED else None
+if HOSTED and os.getenv('RENDER') and not PASSWORD:
+    raise RuntimeError('Set STATUS_PASSWORD in Render')
+
 class Handler(BaseHTTPRequestHandler):
+    def authorized(self):
+        if not PASSWORD:
+            return True
+        expected = b'Basic ' + base64.b64encode(('madds:' + PASSWORD).encode())
+        if secrets.compare_digest(self.headers.get('Authorization','').encode(), expected):
+            return True
+        self.send_response(401)
+        self.send_header('WWW-Authenticate','Basic realm="Status Hub"')
+        self.send_header('Content-Length','0')
+        self.end_headers()
+        return False
+
     def reply(self, body, mime='application/json', status=200):
         self.send_response(status)
         self.send_header('Content-Type',mime)
@@ -126,6 +142,10 @@ class Handler(BaseHTTPRequestHandler):
             super().log_request(*args)
 
     def do_GET(self):
+        if self.path == '/healthz':
+            return self.reply(b'{"ok":true}')
+        if not self.authorized():
+            return
         if HOSTED and self.path.startswith('/files/'):
             with lock:
                 item = tickets.pop(self.path[7:],None)
@@ -151,6 +171,8 @@ class Handler(BaseHTTPRequestHandler):
         self.reply((ROOT/name).read_bytes(),mime)
 
     def do_POST(self):
+        if not self.authorized():
+            return
         if self.path != '/api' or self.headers.get('Origin') != BASE or (not HOSTED and self.headers.get('Host') != BASE[7:]):
             return self.send_error(403)
         if HOSTED and not slots.acquire(blocking=False):
