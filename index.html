@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Status Hub</title><link rel="icon" href="/Icon.png">
+<style>
+*{box-sizing:border-box}body{--bg:#0f1013;--panel:#181a1e;--edge:#33373d;--ink:#fafafa;--dim:#a8adb7;--mint:#87f6b1;color-scheme:dark;background:var(--bg);color:var(--ink);margin:0;font:16px 'Segoe UI',sans-serif;display:flex}
+body.light{--bg:#f5f7f8;--panel:white;--edge:#d5dbdf;--ink:#151921;--dim:#586371;color-scheme:light}
+aside{width:230px;flex:none;padding:28px 16px;border-right:1px solid var(--edge);display:flex;flex-direction:column;gap:8px;height:100vh;position:sticky;top:0}
+b,header,form,.row,.tabs,.line,.brand{display:flex;align-items:center;gap:12px}
+.brand{font-size:22px;font-weight:750;margin:0 8px 36px}.brand img{width:40px;border-radius:12px}
+button,input,select{font:inherit;color:inherit;border:0;background:transparent;min-width:0}
+button,select{cursor:pointer;padding:14px 18px;border-radius:10px;font-weight:600}
+button:hover{background:#8882}button:disabled{opacity:.5;cursor:wait}
+aside button{text-align:left}aside button span{display:inline-block;width:32px;font-size:20px}
+.active{color:var(--mint);background:#19362a!important}#theme{margin-top:auto}
+main{width:min(1150px,100%);margin:0 auto;padding:42px 4%;min-width:0}
+header,.line{justify-content:space-between}h1{font-size:clamp(32px,4vw,48px);letter-spacing:-1.6px;margin:0}h2{letter-spacing:-.6px}
+header b{font-size:15px}i{display:inline-grid;place-items:center;background:red;color:white;width:26px;height:18px;border-radius:5px;font:11px Arial}
+i:first-child{background:linear-gradient(40deg,#ffbd42,#ee2275,#7141ff);height:25px;border-radius:7px;font-size:23px}
+form{margin-top:28px}.row,section,select{border:1px solid var(--edge);border-radius:14px;background:var(--panel)}
+.row{flex:1;min-width:0;padding:4px 6px 4px 18px}input{flex:1;padding:10px 0;outline:none}.row:focus-within{border-color:#52bd80}
+.primary,.tabs .chosen{background:var(--mint);color:#08180f}.primary{padding:19px 32px;font-weight:750}.primary:hover{filter:brightness(.9)}
+small,p,#note{color:var(--dim);line-height:1.6}#note{padding:13px 0;font-size:14px;overflow-wrap:anywhere}
+section{padding:20px}#card{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}
+#preview{display:grid;place-items:center;aspect-ratio:16/9;border-radius:10px;background:radial-gradient(ellipse at bottom,#225044,#10171a 78%);color:#a3f9bf;text-decoration:none;background-size:cover;background-position:center;position:relative}
+#preview span{font-size:48px;background:#101619bb;border-radius:50%;width:80px;line-height:80px;text-align:center}
+#duration{position:absolute;bottom:10px;right:10px;background:#000b;color:white;padding:4px;border-radius:5px}
+#title{margin:6px 0 18px;overflow-wrap:anywhere;font-size:22px}.tabs{gap:0;border:1px solid var(--edge);border-radius:11px}.tabs button,label{flex:1}
+label{color:var(--dim);font-size:14px;margin:16px 0}select{width:100%;display:block;margin-top:6px;color:var(--ink);padding:11px;font-size:16px}
+#save{width:100%}.line button{color:#51bf85}#list article{padding:14px 0;overflow-wrap:anywhere}article+article{border-top:1px solid var(--edge)}[hidden]{display:none!important}
+@media(max-width:900px){body{display:block}aside{position:static;flex-direction:row;width:100%;height:auto;flex-wrap:wrap;padding:10px;align-items:center}.brand{margin:0 auto 0 0}aside button{padding:8px}aside button span,header b{display:none}main{padding:18px}#card{grid-template-columns:1fr}.primary{padding:18px 15px}}
+#destination{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0}
+#destination div{overflow-wrap:anywhere;font-size:14px}
+#destination button{flex:none;border:1px solid var(--edge);padding:10px}
+#activity{margin-bottom:16px;padding:16px 20px}
+#activity b:before,.busy:before{content:'';display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+.busy:before{margin-right:8px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+progress{width:100%;height:9px;display:block;accent-color:#39c87a;margin:12px 0}
+#stats{font-variant-numeric:tabular-nums}
+#note.error{color:#ed746b}
+#note.success{color:#36b878}
+.loading #preview{animation:pulse 1.2s alternate infinite}
+@keyframes pulse{to{opacity:.5}}
+@media(prefers-reduced-motion:reduce){*,:before{animation:none!important}}
+aside{background:var(--panel);gap:6px}
+aside button{display:flex;align-items:center;gap:14px;transition:background .15s,color .15s;min-height:48px}
+aside svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.light .active{color:#116444;background:#d9f6e7!important}
+button:focus-visible{outline:3px solid #39bc86;outline-offset:2px}
+button:not(:disabled):active{transform:translateY(1px)}
+#theme{border-top:1px solid var(--edge);border-radius:0}
+#activity{margin:16px 0 0;scroll-margin-bottom:20px}
+#activity progress{height:10px;border:0;border-radius:10px;overflow:hidden}
+progress::-webkit-progress-bar{background:var(--edge)}
+progress:determinate::-webkit-progress-value{background:#36c786;border-radius:10px}
+#prefs{margin-top:12px}#prefs label{display:block;color:var(--ink);font-weight:600}
+#prefs select{max-width:360px}#prefs button{border:1px solid var(--edge)}
+#prefs p{overflow-wrap:anywhere}.light .line button,.light #note.success{color:#116444}
+@media(max-width:900px){aside button{flex:1;justify-content:center;gap:6px;font-size:14px}.brand{width:100%}#theme{border:0}}
+</style>
+<aside><div class="brand"><img src="/Icon.png" alt="">Status Hub</div>
+<button id="home" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</button>
+<button id="folder" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V15M7 10L12 15 17 10M4 16V20H20V16"/></svg>Downloads</button>
+<button id="past" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5V10H8M3 10A9 9 0 1 1 4 17M12 7V12L16 14"/></svg>History</button>
+<button id="settings" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H8M12 6H21M3 18H14M18 18H21M8 6A2 2 0 1 0 12 6A2 2 0 1 0 8 6M14 18A2 2 0 1 0 18 18A2 2 0 1 0 14 18"/></svg>Settings</button><button id="theme">☾ Dark mode</button></aside>
+<main><header><h1>Save media</h1><b><i>◎</i> Instagram　<i>▶</i> YouTube</b></header>
+<form><div class="row"><input aria-label="Media link" required placeholder="Paste an Instagram or YouTube link" id="url"><button type="button" id="paste">Paste</button></div><button class="primary" id="fetchBtn">Fetch</button></form>
+<div role="status" id="note">Only save media you own or have permission to download.</div>
+<section id="card"><a id="preview" target="_blank" rel="noreferrer"><span>↓</span><small hidden id="duration"></small></a>
+<div><small id="source">INSTAGRAM / YOUTUBE</small><h2 id="title">Fetch a link to preview media</h2>
+<div class="tabs"><button id="video" class="chosen">▷　Video</button><button id="audio">♫　Audio</button></div>
+<div class="line"><label>Format<select id="format"></select></label><label>Quality<select id="quality"></select></label></div>
+<button class="primary" disabled id="save">↓　Download</button></div></section>
+<section id="activity" hidden>
+<div class="line"><b id="stage" role="status"></b><strong id="percent"></strong></div>
+<progress id="bar" max="100" aria-label="Transfer progress"></progress>
+<small id="stats"></small></section>
+<div id="destination"><div><small>Save location</small><br><strong id="path">Downloads / Status Hub</strong></div><button id="openFolder">Open folder ↗</button></div>
+<div id="listHeader" class="line"><h2 id="heading">Recent downloads</h2><button id="all">View all →</button></div><section id="list"></section>
+<section id="prefs" hidden>
+<h2>Download defaults</h2>
+<label>Preferred format<select id="defaultFormat"><option value="mp4">MP4 video</option><option value="mp3">MP3 audio</option><option value="m4a">M4A audio</option></select></label>
+<label>Audio bitrate (kbps)<select id="bitrate"><option>128</option><option>192</option><option>256</option></select></label>
+<small>Changes save automatically and apply to the next link.</small>
+<h2>Appearance</h2><label>Theme<select id="appearance"><option>Dark</option><option>Light</option></select></label>
+<h2>Storage</h2><p>Files save to Downloads / Status Hub</p><button id="browse">Open folder ↗</button>
+<p>Clearing browser history keeps your saved files.</p><button id="clear">Clear history</button> <button class="primary" id="close">Done</button></section></main>
+<script>
+const $=id=>document.getElementById(id)
+let media=null, audio=false, full=false, items=JSON.parse(localStorage.items||'[]')
+let page='home'
+const session=[]
+function theme(light){
+ $('appearance').value=light?'Light':'Dark'
+ document.body.classList.toggle('light',light)
+ $('theme').textContent=light?'☀ Light mode':'☾ Dark mode'
+ localStorage.light=light
+}
+theme(localStorage.light==='true')
+$('theme').onclick=()=>theme(!document.body.classList.contains('light'))
+function render(){
+ $('heading').textContent=page==='folder'?'This session':full?'Download history':'Recent downloads'
+ $('all').textContent=full?'Show recent':'View all →'
+ $('list').replaceChildren()
+ const rows=page==='folder'?session:items
+ if(!rows.length)$('list').textContent='Your saved videos and audio will appear here.'
+ for(const x of rows.slice(0,page==='home'?3:rows.length)){
+  const row=document.createElement('article'), detail=document.createElement('small')
+  detail.textContent=(x.hosted?'Sent to browser · ':'✓ Saved · ')+x.source+' · '+(x.size/1048576).toFixed(2)+' MB · '+x.date
+  row.append(x.name,document.createElement('br'),detail)
+  $('list').append(row)
+ }
+}
+function navigate(id){
+ page=id
+ full=id==='past'
+ document.querySelectorAll('[data-page]').forEach(b=>{
+  b.classList.toggle('active',b.id===id)
+  if(b.id===id)b.setAttribute('aria-current','page')
+  else b.removeAttribute('aria-current')
+ })
+ document.querySelector('h1').textContent={home:'Save media',folder:'Downloads',past:'History',settings:'Settings'}[id]
+ document.querySelector('header b').hidden=document.querySelector('form').hidden=$('card').hidden=id!=='home'
+ $('prefs').hidden=id!=='settings'
+ $('destination').hidden=$('activity').hidden=$('note').hidden=!['home','folder'].includes(id)
+ $('activity').hidden ||= !$('fetchBtn').disabled
+ $('listHeader').hidden=$('list').hidden=id==='settings'
+ $('all').hidden=id!=='home'
+ render()
+ window.scrollTo(0,0)
+ if(id==='home')$('url').focus({preventScroll:true})
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>navigate(b.id))
+$('all').onclick=()=>navigate('past')
+$('close').onclick=()=>navigate('home')
+$('appearance').onchange=e=>theme(e.target.value==='Light')
+for(const key of ['defaultFormat','bitrate']){
+ $(key).value=localStorage[key]||(key==='bitrate'?'192':'mp4')
+ $(key).onchange=()=>localStorage[key]=$(key).value
+}
+navigate('home')
+$('clear').onclick=()=>{if(confirm('Clear browser history for Status Hub? Saved files will remain.')){session.length=0;items=[];localStorage.items='[]';render()}}
+function mode(value){
+ audio=value
+ $('video').classList.toggle('chosen',!audio)
+ $('audio').classList.toggle('chosen',audio)
+ $('format').replaceChildren(...(audio?['MP3','M4A']:['MP4']).map(f=>new Option(f,f.toLowerCase())))
+ $('quality').replaceChildren(...(audio?[192,128,256].map(q=>new Option(q+' kbps',q)):[new Option('Best available',0),...(media?.heights||[]).map(q=>new Option('Up to '+q+'p',q))]))
+ if(audio)$('quality').value=$('bitrate').value
+}
+$('audio').onclick=()=>mode(true)
+$('video').onclick=()=>mode(false)
+function defaults(){
+ mode($('defaultFormat').value!=='mp4')
+ $('format').value=$('defaultFormat').value
+ if(audio)$('quality').value=$('bitrate').value
+}
+defaults()
+async function api(body){
+ const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ const data=await r.json()
+ if(data.error)throw Error(data.error)
+ return data
+}
+$('browse').onclick=$('openFolder').onclick=()=>api({folder:true}).catch(e=>$('note').textContent=e.message)
+function reset(){
+ media=null
+ $('save').disabled=true
+ $('preview').style.backgroundImage=''
+ $('preview').removeAttribute('href')
+ $('preview').firstChild.textContent='↓'
+ $('duration').hidden=true
+ $('title').textContent='Fetch a link to preview media'
+ $('source').textContent='INSTAGRAM / YOUTUBE'
+ mode(audio)
+}
+$('url').oninput=reset
+$('paste').onclick=async()=>{try{$('url').value=await navigator.clipboard.readText();reset()}catch{$('url').focus();$('note').textContent='Press Ctrl + V to paste your link.'}}
+
+
+api({location:true}).then(x=>{
+ $('openFolder').hidden=$('browse').hidden=x.hosted
+ $('path').textContent=x.folder
+ $('prefs').querySelector('p').textContent='Files save to '+x.folder
+}).catch(()=>$('note').textContent='Restart Status Hub and refresh this page to enable live progress.')
+function bytes(n){
+ const unit=Math.min(4,Math.floor(Math.log2(Math.max(n,1))/10))
+ return (n/1024**unit).toFixed(unit?1:0)+' '+['B','KB','MB','GB','TB'][unit]
+}
+function duration(seconds){
+ const n=Math.max(0,Math.round(seconds))
+ return (n>=60?Math.floor(n/60)+'m ':'')+n%60+'s'
+}
+function show(event){
+ $('stage').textContent=event.stage+(event.part>1?' · Part '+event.part:'')
+ const pct=event.total?Math.min(100,100*event.received/event.total):null
+ if(pct===null)$('bar').removeAttribute('value')
+ else $('bar').value=pct
+ $('percent').textContent=pct===null?'':(event.approximate?'≈ ':'')+Math.floor(pct)+'%'
+ const stats=[]
+ if(event.received!=null)stats.push(bytes(event.received)+(event.total?' of '+bytes(event.total):' received'))
+ if(event.speed)stats.push(bytes(event.speed)+'/s')
+ if(event.eta!=null)stats.push(duration(event.eta)+' remaining')
+ $('stats').textContent=stats.join('  ·  ')||'Please wait…'
+}
+async function download(body){
+ const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+ const reader=response.body.pipeThrough(new TextDecoderStream()).getReader()
+ let pending=''
+ while(true){
+  const {done,value}=await reader.read()
+  pending+=value||''
+  const lines=pending.split('\n')
+  pending=done?'':lines.pop()
+  for(const line of lines){
+   if(!line.trim())continue
+   const event=JSON.parse(line)
+   if(event.error)throw Error(event.error)
+   if(event.result)return event.result
+   if(event.name)return event
+   show(event)
+  }
+  if(done)throw Error('Connection interrupted. Check the save folder before retrying.')
+ }
+}
+async function run(save){
+ const url=$('url').value.trim()
+ navigate('home')
+ if(!save)reset()
+ const controls=document.querySelectorAll('form button,input,#card button,#card select')
+ controls.forEach(c=>c.disabled=true)
+ $('note').className=''
+ $('note').textContent=save?'Saving to '+$('path').textContent:'Checking the link for available formats…'
+ const button=$(save?'save':'fetchBtn'), original=button.textContent
+ button.classList.add('busy')
+ button.textContent=save?'Downloading…':'Fetching…'
+ $('activity').hidden=false
+ if(save)$('activity').scrollIntoView({block:'nearest',behavior:'smooth'})
+ show({stage:save?'Preparing download':'Fetching media details'})
+ const started=Date.now()
+ const timer=setInterval(()=>{
+  if(!$('bar').hasAttribute('value')&&!$('stats').textContent.includes('received'))
+   $('stats').textContent=duration((Date.now()-started)/1000)+' elapsed'
+ },1000)
+ if(!save){
+  $('card').classList.add('loading')
+  $('title').textContent='Loading preview…'
+ }
+ try{
+  if(save){
+   const result=await download({url,format:$('format').value,quality:$('quality').value})
+   if(result.download){
+    const link=document.createElement('a')
+    link.href=result.download
+    link.download=result.name
+    document.body.append(link)
+    link.click()
+    link.remove()
+   }
+   items.unshift({name:result.name,size:result.size,hosted:!!result.download,source:media.source,date:new Date().toLocaleString()})
+   session.unshift(items[0])
+   render()
+   $('note').className='success'
+   $('note').textContent=result.download?'Download sent to your browser. Check browser downloads for progress.':'✓ Saved to '+result.path
+   localStorage.items=JSON.stringify(items.slice(0,500))
+  }else{
+   media=await api({url})
+   $('title').textContent=media.title
+   $('source').textContent=media.source
+   $('preview').href=url
+   $('preview').firstChild.textContent='↗'
+   $('preview').title='Open original video'
+   if(media.image?.startsWith('https://'))$('preview').style.backgroundImage='url('+JSON.stringify(media.image)+')'
+   if(media.duration){
+    const s=Math.floor(media.duration)
+    $('duration').hidden=false
+    $('duration').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+   }
+   defaults()
+   $('note').textContent='Choose video or audio. Available quality depends on the source.'
+  }
+ }catch(e){
+  if(!save)reset()
+  $('note').className='error'
+  $('note').textContent=e.message
+ }
+ finally{
+  clearInterval(timer)
+  $('activity').hidden=true
+  $('card').classList.remove('loading')
+  button.classList.remove('busy')
+  button.textContent=original
+  controls.forEach(c=>c.disabled=false);$('save').disabled=!media}
+}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();run(false)}
+$('save').onclick=()=>run(true)
+</script></html>
+
+
