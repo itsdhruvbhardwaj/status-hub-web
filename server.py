@@ -165,7 +165,7 @@ class Handler(BaseHTTPRequestHandler):
                 file.unlink(missing_ok=True)
             return
         page = {'/':('index.html','text/html; charset=utf-8'),'/Icon.png':('Icon.png','image/png')}
-        for icon in ('instagram.png', 'yt_icon_red_digital.png'):
+        for icon in ('instagram.png', 'yt_icon_red_digital.png', 'headername.png', 'maddsdark.png'):
             page['/assets/' + icon] = ('assets/' + icon, 'image/png')
         if self.path not in page or (not HOSTED and self.headers.get('Host') != BASE[7:]):
             return self.send_error(404)
