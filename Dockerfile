@@ -4,6 +4,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN python3 -m venv /opt/env && /opt/env/bin/pip install --no-cache-dir -r requirements.txt
 COPY index.html Icon.png server.py ./
+COPY assets/instagram.png assets/yt_icon_red_digital.png ./assets/
 ENV STATUS_HOSTED=1 PORT=8080 PYTHONUNBUFFERED=1
 USER node
 EXPOSE 8080

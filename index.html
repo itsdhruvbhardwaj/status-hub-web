@@ -9,21 +9,46 @@ b,header,form,.row,.tabs,.line,.brand{display:flex;align-items:center;gap:12px}
 .brand{font-size:22px;font-weight:750;margin:0 8px 36px}.brand img{width:40px;border-radius:12px}
 button,input,select{font:inherit;color:inherit;border:0;background:transparent;min-width:0}
 button,select{cursor:pointer;padding:14px 18px;border-radius:10px;font-weight:600}
-button:hover{background:#8882}button:disabled{opacity:.5;cursor:wait}
+button:enabled:where(:not(.primary,.chosen,.active)):hover{background:#8882}button:disabled{opacity:.5;cursor:wait}
 aside button{text-align:left}aside button span{display:inline-block;width:32px;font-size:20px}
 .active{color:var(--mint);background:#19362a!important}#theme{margin-top:auto}
 main{width:min(1150px,100%);margin:0 auto;padding:42px 4%;min-width:0}
 header,.line{justify-content:space-between}h1{font-size:clamp(32px,4vw,48px);letter-spacing:-1.6px;margin:0}h2{letter-spacing:-.6px}
-header b{font-size:15px}i{display:inline-grid;place-items:center;background:red;color:white;width:26px;height:18px;border-radius:5px;font:11px Arial}
-i:first-child{background:linear-gradient(40deg,#ffbd42,#ee2275,#7141ff);height:25px;border-radius:7px;font-size:23px}
+header b{font-size:15px;gap:8px}
+header b img{width:24px;height:auto}
+header b img+img{width:32px;margin-left:14px}
 form{margin-top:28px}.row,section,select{border:1px solid var(--edge);border-radius:14px;background:var(--panel)}
 .row{flex:1;min-width:0;padding:4px 6px 4px 18px}input{flex:1;padding:10px 0;outline:none}.row:focus-within{border-color:#52bd80}
-.primary,.tabs .chosen{background:var(--mint);color:#08180f}.primary{padding:19px 32px;font-weight:750}.primary:hover{filter:brightness(.9)}
+.primary,.tabs .chosen{background:var(--mint);color:#08180f}.primary{padding:19px 32px;font-weight:750}.primary:enabled:hover{filter:brightness(.94)}
 small,p,#note{color:var(--dim);line-height:1.6}#note{padding:13px 0;font-size:14px;overflow-wrap:anywhere}
 section{padding:20px}#card{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center}
-#preview{display:grid;place-items:center;aspect-ratio:16/9;border-radius:10px;background:radial-gradient(ellipse at bottom,#225044,#10171a 78%);color:#a3f9bf;text-decoration:none;background-size:cover;background-position:center;position:relative}
-#preview span{font-size:48px;background:#101619bb;border-radius:50%;width:80px;line-height:80px;text-align:center}
-#duration{position:absolute;bottom:10px;right:10px;background:#000b;color:white;padding:4px;border-radius:5px}
+#card{grid-template-columns:minmax(0,1.25fr) minmax(315px,1fr);padding:16px;gap:24px;border-radius:21px;box-shadow:0 10px 32px #0000000c}
+#preview{position:relative;overflow:hidden;isolation:isolate;display:grid;place-items:center;align-self:stretch;min-height:260px;border-radius:14px;background:#102428;color:white;text-decoration:none}
+#scene,#thumb,#blur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#blur{background:center/cover;filter:blur(24px) brightness(.45);transform:scale(1.2)}
+#thumb{object-fit:contain}
+#preview.ready #scene,#preview.ready #hint{display:none}
+#preview:not(.ready) :is(#thumb,#blur){visibility:hidden}
+#hint{position:relative;display:grid;justify-items:center;gap:8px;text-align:center;font-size:14px;font-weight:600;text-shadow:0 2px 6px #001812}
+#hint svg{width:58px;height:58px;padding:16px;background:#0e272b80;border:1px solid #ffffff70;border-radius:50%;backdrop-filter:blur(9px)}
+#open,#duration{position:absolute;color:white;font-size:12px;font-weight:600;background:#090f16bf;backdrop-filter:blur(9px);padding:5px 10px;border-radius:7px}
+#open{top:12px;right:12px}#duration{bottom:12px;right:12px;font-variant-numeric:tabular-nums}
+#preview:not([href]) #open{display:none}
+#preview[href]:hover #open{background:#112e22;color:var(--mint)}
+#options{min-width:0;padding:5px 6px 5px 0}
+#source{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px}
+#source img{width:19px}
+#options #title{font-size:21px;line-height:1.25;letter-spacing:-.45px;margin:6px 0 17px;max-height:5em;overflow:auto}
+#options .tabs{background:var(--bg);padding:4px;gap:4px;border:1px solid var(--edge);border-radius:13px}
+#options button{display:flex;align-items:center;justify-content:center;gap:9px;padding:11px;font-size:15px}
+#options button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#options label{min-width:0;margin:14px 0 18px;font-size:13px;font-weight:500}
+#options label:first-child{flex:.72}
+#options select{border-radius:10px;background:var(--bg);font-size:14px;padding:11px 8px;cursor:pointer}
+#options #save{padding:14px}
+#save:disabled:not(.busy){background:var(--edge);color:var(--dim);opacity:1;cursor:default}
+#save.busy{opacity:1}
+@media(max-width:900px){#preview{aspect-ratio:16/9;min-height:0;width:100%}#options{padding:0}#card{gap:15px;padding:12px}}
 #title{margin:6px 0 18px;overflow-wrap:anywhere;font-size:22px}.tabs{gap:0;border:1px solid var(--edge);border-radius:11px}.tabs button,label{flex:1}
 label{color:var(--dim);font-size:14px;margin:16px 0}select{width:100%;display:block;margin-top:6px;color:var(--ink);padding:11px;font-size:16px}
 #save{width:100%}.line button{color:#51bf85}#list article{padding:14px 0;overflow-wrap:anywhere}article+article{border-top:1px solid var(--edge)}[hidden]{display:none!important}
@@ -43,7 +68,7 @@ progress{width:100%;height:9px;display:block;accent-color:#39c87a;margin:12px 0}
 @keyframes pulse{to{opacity:.5}}
 @media(prefers-reduced-motion:reduce){*,:before{animation:none!important}}
 aside{background:var(--panel);gap:6px}
-aside button{display:flex;align-items:center;gap:14px;transition:background .15s,color .15s;min-height:48px}
+aside button,aside .app-link{display:flex;align-items:center;gap:14px;transition:background .15s,color .15s;min-height:48px}
 aside svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
 .light .active{color:#116444;background:#d9f6e7!important}
 button:focus-visible{outline:3px solid #39bc86;outline-offset:2px}
@@ -56,21 +81,42 @@ progress:determinate::-webkit-progress-value{background:#36c786;border-radius:10
 #prefs{margin-top:12px}#prefs label{display:block;color:var(--ink);font-weight:600}
 #prefs select{max-width:360px}#prefs button{border:1px solid var(--edge)}
 #prefs p{overflow-wrap:anywhere}.light .line button,.light #note.success{color:#116444}
-@media(max-width:900px){aside button{flex:1;justify-content:center;gap:6px;font-size:14px}.brand{width:100%}#theme{border:0}}
+@media(max-width:900px){aside button,aside .app-link{flex:1;justify-content:center;gap:6px;font-size:14px}.brand{width:100%}#theme{border:0}}
+.app-link{padding:14px 18px;border-radius:10px;color:inherit;text-decoration:none;font-weight:600;white-space:nowrap}
+.app-link:hover{background:#8882}
+.app-link:focus-visible{outline:3px solid #39bc86;outline-offset:2px}
+@media(max-width:900px){.app-link{padding:8px}}
 </style>
 <aside><div class="brand"><img src="/Icon.png" alt="">Status Hub</div>
 <button id="home" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</button>
 <button id="folder" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V15M7 10L12 15 17 10M4 16V20H20V16"/></svg>Downloads</button>
 <button id="past" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5V10H8M3 10A9 9 0 1 1 4 17M12 7V12L16 14"/></svg>History</button>
-<button id="settings" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H8M12 6H21M3 18H14M18 18H21M8 6A2 2 0 1 0 12 6A2 2 0 1 0 8 6M14 18A2 2 0 1 0 18 18A2 2 0 1 0 14 18"/></svg>Settings</button><button id="theme">☾ Dark mode</button></aside>
-<main><header><h1>Save media</h1><b><i>◎</i> Instagram　<i>▶</i> YouTube</b></header>
+<button id="settings" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H8M12 6H21M3 18H14M18 18H21M8 6A2 2 0 1 0 12 6A2 2 0 1 0 8 6M14 18A2 2 0 1 0 18 18A2 2 0 1 0 14 18"/></svg>Settings</button>
+<a class="app-link" id="downloadApp" href="https://play.google.com/store/apps/details?id=com.dhruv.status.hub" target="_blank" rel="noopener noreferrer" aria-label="Download app on Google Play (opens in a new tab)" title="Get Status Hub on Google Play">
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3m-4 7h2"/></svg>Download app</a>
+<button id="theme">☾ Dark mode</button></aside>
+<main><header><h1>Save media</h1><b><img src="/assets/instagram.png" alt="">Instagram<img src="/assets/yt_icon_red_digital.png" alt="">YouTube</b></header>
 <form><div class="row"><input aria-label="Media link" required placeholder="Paste an Instagram or YouTube link" id="url"><button type="button" id="paste">Paste</button></div><button class="primary" id="fetchBtn">Fetch</button></form>
 <div role="status" id="note">Only save media you own or have permission to download.</div>
-<section id="card"><a id="preview" target="_blank" rel="noreferrer"><span>↓</span><small hidden id="duration"></small></a>
-<div><small id="source">INSTAGRAM / YOUTUBE</small><h2 id="title">Fetch a link to preview media</h2>
-<div class="tabs"><button id="video" class="chosen">▷　Video</button><button id="audio">♫　Audio</button></div>
+<section id="card"><a id="preview" target="_blank" rel="noreferrer">
+<svg id="scene" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#102831"/><stop offset=".58" stop-color="#519a87"/><stop offset="1" stop-color="#bee4a9"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H600V340H0Z"/>
+<circle cx="444" cy="106" r="62" fill="#c4ffd3" opacity=".09"/><circle cx="444" cy="106" r="42" fill="#c4ffd3" opacity=".75"/>
+<path fill="#397972" d="M0 164L80 91 112 119 137 108 245 186 332 155 367 163 421 121 453 141 536 77 600 124V340H0Z"/>
+<path fill="#245957" d="M0 109L47 141 86 126 130 160 163 151 300 236 424 174 452 178 562 117 600 128V340H0Z"/>
+<path fill="#153e41" d="M0 144L102 204 141 198 258 250 373 244 491 175 510 178 600 125V340H0Z"/>
+<path fill="#102e33" d="M0 193Q126 225 209 265T600 185V340H0Z"/>
+<path fill="#0c2229" d="M0 225Q153 283 316 295T600 244V340H0Z"/>
+</svg>
+<div id="blur"></div><img id="thumb" alt="">
+<div id="hint"><svg viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M6 4Q6 2 8 3L21 11Q23 12 21 13L8 21Q6 22 6 20Z"/></svg><span id="hintText">Media preview</span></div>
+<span id="open">Open original ↗</span><small hidden id="duration"></small></a>
+<div id="options"><small id="source">Download options</small><h2 id="title">Paste a link and select Fetch</h2>
+<div class="tabs"><button id="video" class="chosen"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10L22 6V18L16 14"/></svg>Video</button>
+<button id="audio"><svg viewBox="0 0 24 24"><path d="M9 17V6L21 3V15M9 10L21 7"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></svg>Audio</button></div>
 <div class="line"><label>Format<select id="format"></select></label><label>Quality<select id="quality"></select></label></div>
-<button class="primary" disabled id="save">↓　Download</button></div></section>
+<button class="primary" disabled id="save"><svg viewBox="0 0 24 24"><path d="M12 3V15M7 10L12 15 17 10M4 16V20H20V16"/></svg>Download</button></div></section>
 <section id="activity" hidden>
 <div class="line"><b id="stage" role="status"></b><strong id="percent"></strong></div>
 <progress id="bar" max="100" aria-label="Transfer progress"></progress>
@@ -136,12 +182,14 @@ $('close').onclick=()=>navigate('home')
 $('appearance').onchange=e=>theme(e.target.value==='Light')
 for(const key of ['defaultFormat','bitrate']){
  $(key).value=localStorage[key]||(key==='bitrate'?'192':'mp4')
- $(key).onchange=()=>localStorage[key]=$(key).value
+ $(key).onchange=()=>{localStorage[key]=$(key).value;if(!media)defaults()}
 }
 navigate('home')
 $('clear').onclick=()=>{if(confirm('Clear browser history for Status Hub? Saved files will remain.')){session.length=0;items=[];localStorage.items='[]';render()}}
 function mode(value){
  audio=value
+ $('video').setAttribute('aria-pressed',String(!audio))
+ $('audio').setAttribute('aria-pressed',String(audio))
  $('video').classList.toggle('chosen',!audio)
  $('audio').classList.toggle('chosen',audio)
  $('format').replaceChildren(...(audio?['MP3','M4A']:['MP4']).map(f=>new Option(f,f.toLowerCase())))
@@ -166,13 +214,16 @@ $('browse').onclick=$('openFolder').onclick=()=>api({folder:true}).catch(e=>$('n
 function reset(){
  media=null
  $('save').disabled=true
- $('preview').style.backgroundImage=''
+ $('preview').classList.remove('ready')
+ $('thumb').removeAttribute('src')
+ $('blur').style.backgroundImage=''
+ $('preview').removeAttribute('title')
  $('preview').removeAttribute('href')
- $('preview').firstChild.textContent='↓'
+ $('hintText').textContent='Media preview'
  $('duration').hidden=true
- $('title').textContent='Fetch a link to preview media'
- $('source').textContent='INSTAGRAM / YOUTUBE'
- mode(audio)
+ $('title').textContent='Paste a link and select Fetch'
+ $('source').textContent='Download options'
+ defaults()
 }
 $('url').oninput=reset
 $('paste').onclick=async()=>{try{$('url').value=await navigator.clipboard.readText();reset()}catch{$('url').focus();$('note').textContent='Press Ctrl + V to paste your link.'}}
@@ -226,12 +277,12 @@ async function download(body){
 async function run(save){
  const url=$('url').value.trim()
  navigate('home')
- if(!save)reset()
+ if(!save){const choice=[$('format').value,$('quality').value];reset();mode(choice[0]!=='mp4');$('format').value=choice[0];if(audio)$('quality').value=choice[1]}
  const controls=document.querySelectorAll('form button,input,#card button,#card select')
  controls.forEach(c=>c.disabled=true)
  $('note').className=''
  $('note').textContent=save?'Saving to '+$('path').textContent:'Checking the link for available formats…'
- const button=$(save?'save':'fetchBtn'), original=button.textContent
+ const button=$(save?'save':'fetchBtn'), original=[...button.childNodes]
  button.classList.add('busy')
  button.textContent=save?'Downloading…':'Fetching…'
  $('activity').hidden=false
@@ -244,7 +295,8 @@ async function run(save){
  },1000)
  if(!save){
   $('card').classList.add('loading')
-  $('title').textContent='Loading preview…'
+  $('hintText').textContent='Fetching preview…'
+  $('title').textContent='Reading media details…'
  }
  try{
   if(save){
@@ -266,17 +318,27 @@ async function run(save){
   }else{
    media=await api({url})
    $('title').textContent=media.title
-   $('source').textContent=media.source
+   const insta=/instagram/i.test(media.source)
+   const logo=new Image()
+   logo.src=insta?'/assets/instagram.png':'/assets/yt_icon_red_digital.png'
+   logo.alt=''
+   $('source').replaceChildren(logo,insta?'Instagram':'YouTube')
    $('preview').href=url
-   $('preview').firstChild.textContent='↗'
-   $('preview').title='Open original video'
-   if(media.image?.startsWith('https://'))$('preview').style.backgroundImage='url('+JSON.stringify(media.image)+')'
+   $('hintText').textContent='Preview unavailable'
+   if(media.image?.startsWith('https://')){
+    $('thumb').onload=()=>{
+     if(!media || !$('thumb').naturalWidth)return
+     $('blur').style.backgroundImage='url('+JSON.stringify($('thumb').src)+')'
+     $('preview').classList.add('ready')
+    }
+    $('thumb').src=media.image
+   }
    if(media.duration){
     const s=Math.floor(media.duration)
     $('duration').hidden=false
     $('duration').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
    }
-   defaults()
+   if(!audio)mode(false)
    $('note').textContent='Choose video or audio. Available quality depends on the source.'
   }
  }catch(e){
@@ -289,7 +351,7 @@ async function run(save){
   $('activity').hidden=true
   $('card').classList.remove('loading')
   button.classList.remove('busy')
-  button.textContent=original
+  button.replaceChildren(...original)
   controls.forEach(c=>c.disabled=false);$('save').disabled=!media}
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();run(false)}

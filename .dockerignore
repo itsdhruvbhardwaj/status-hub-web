@@ -3,3 +3,7 @@
 !requirements.txt
 !index.html
 !Icon.png
+!assets/
+assets/*
+!assets/instagram.png
+!assets/yt_icon_red_digital.png
