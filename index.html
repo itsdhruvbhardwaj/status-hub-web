@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Status Hub</title><link rel="icon" href="/Icon.png">
+<title>Status Hub</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/assets/icon-192.png">
+<meta name="theme-color" content="#181a1e">
+<script>
+let installEvent
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault()
+ installEvent=event
+ document.getElementById('installHelp')?.close()
+})
+</script><link rel="icon" href="/Icon.png">
 <style>
 *{box-sizing:border-box}body{--bg:#0f1013;--panel:#181a1e;--edge:#33373d;--ink:#fafafa;--dim:#a8adb7;--mint:#87f6b1;color-scheme:dark;background:var(--bg);color:var(--ink);margin:0;font:16px 'Segoe UI',sans-serif;display:flex}
 body.light{--bg:#f5f7f8;--panel:white;--edge:#d5dbdf;--ink:#151921;--dim:#586371;color-scheme:light}
@@ -90,18 +101,33 @@ aside{overflow-y:auto}
 .company{display:flex;align-items:center;gap:6px;padding:4px 18px;font-size:11px;color:var(--dim);white-space:nowrap}
 .company img{width:54px;height:auto}
 @media(max-width:900px){.company{width:100%;justify-content:center}}
+#install{color:var(--mint);background:#19362a;white-space:nowrap}
+.light #install{background:#d9f6e7;color:#116444}
+#install:hover{filter:brightness(1.12)}
+#installHelp{max-width:min(420px,90vw);padding:24px;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:18px}
+#installHelp::backdrop{background:#0008}
+#installHelp h2{margin:0}
+@media(display-mode:standalone){#install{display:none}}
 </style>
 <aside><div class="brand"><img src="/Icon.png" alt="">Status Hub</div>
 <button id="home" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg>Home</button>
 <button id="folder" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V15M7 10L12 15 17 10M4 16V20H20V16"/></svg>Downloads</button>
 <button id="past" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5V10H8M3 10A9 9 0 1 1 4 17M12 7V12L16 14"/></svg>History</button>
 <button id="settings" data-page><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H8M12 6H21M3 18H14M18 18H21M8 6A2 2 0 1 0 12 6A2 2 0 1 0 8 6M14 18A2 2 0 1 0 18 18A2 2 0 1 0 14 18"/></svg>Settings</button>
+<button id="install"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H3V18H21V13M8 21H16M17 2V12M13 8L17 12 21 8"/></svg>Install App</button>
 <a class="app-link" id="downloadApp" href="https://play.google.com/store/apps/details?id=com.dhruv.status.hub" target="_blank" rel="noopener noreferrer" aria-label="Download app on Google Play (opens in a new tab)" title="Get Status Hub on Google Play">
-<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3m-4 7h2"/></svg>Download app</a>
+<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 6v8m-3-3 3 3 3-3m-4 7h2"/></svg>Android app</a>
 <a id="contact" class="app-link" href="https://maddsofficial.com" target="_blank" rel="noopener noreferrer">
 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>Contact us</a>
 <button id="theme">☾ Dark mode</button><small class="company">Powered by <img src="/assets/headername.png" alt="Madds"></small>
 </aside>
+<dialog id="installHelp" aria-labelledby="installTitle">
+<h2 id="installTitle">Install Status Hub</h2>
+<p>In Chrome or Edge, open the browser menu and choose Install Status Hub or Install this site as an app. Look under Apps or Cast, save and share.</p>
+<p>On iPhone or iPad, open Safari, tap Share and choose Add to Home Screen.</p>
+<p>If the install option is missing, check whether Status Hub is already installed.</p>
+<button class="primary" id="dismissInstall">Got it</button>
+</dialog>
 <main><header><h1>Save media</h1><b><img src="/assets/instagram.png" alt="">Instagram<img src="/assets/yt_icon_red_digital.png" alt="">YouTube</b></header>
 <form><div class="row"><input aria-label="Media link" required placeholder="Paste an Instagram or YouTube link" id="url"><button type="button" id="paste">Paste</button></div><button class="primary" id="fetchBtn">Fetch</button></form>
 <div role="status" id="note">Only save media you own or have permission to download.</div>
@@ -237,11 +263,45 @@ $('url').oninput=reset
 $('paste').onclick=async()=>{try{$('url').value=await navigator.clipboard.readText();reset()}catch{$('url').focus();$('note').textContent='Press Ctrl + V to paste your link.'}}
 
 
-api({location:true}).then(x=>{
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('Offline setup failed',err))
+}
+$('dismissInstall').onclick=()=>$('installHelp').close()
+window.addEventListener('appinstalled',()=>{
+ installEvent=null
+ $('install').hidden=true
+ $('installHelp').close()
+})
+$('install').onclick=async()=>{
+ if(!installEvent)return $('installHelp').showModal()
+ const event=installEvent
+ installEvent=null
+ try{
+  await event.prompt()
+  await event.userChoice
+ }catch{$('installHelp').showModal()}
+}
+function refreshLocation(){
+ return api({location:true}).then(x=>{
  $('openFolder').hidden=$('browse').hidden=x.hosted
  $('path').textContent=x.folder
  $('prefs').querySelector('p').textContent='Files save to '+x.folder
-}).catch(()=>$('note').textContent='Restart Status Hub and refresh this page to enable live progress.')
+ if($('note').dataset.offline){
+  delete $('note').dataset.offline
+  $('note').textContent='Ready to fetch media.'
+ }
+ }).catch(offlineNotice)
+}
+function offlineNotice(){
+ $('note').dataset.offline='true'
+ $('note').textContent='Offline or server unavailable. History is available. Reconnect to download media.'
+ $('openFolder').hidden=$('browse').hidden=true
+ $('path').textContent='Unavailable offline'
+ $('prefs').querySelector('p').textContent='Save location unavailable offline.'
+}
+window.addEventListener('online',refreshLocation)
+window.addEventListener('offline',offlineNotice)
+refreshLocation()
 function bytes(n){
  const unit=Math.min(4,Math.floor(Math.log2(Math.max(n,1))/10))
  return (n/1024**unit).toFixed(unit?1:0)+' '+['B','KB','MB','GB','TB'][unit]
@@ -283,6 +343,7 @@ async function download(body){
  }
 }
 async function run(save){
+ if(!navigator.onLine)return offlineNotice()
  const url=$('url').value.trim()
  navigate('home')
  if(!save){const choice=[$('format').value,$('quality').value];reset();mode(choice[0]!=='mp4');$('format').value=choice[0];if(audio)$('quality').value=choice[1]}

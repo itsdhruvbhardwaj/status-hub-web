@@ -1,10 +1,13 @@
 *
 !server.py
+!sw.js
+!manifest.webmanifest
 !requirements.txt
 !index.html
 !Icon.png
 !assets/
 assets/*
+!assets/icon-192.png
 !assets/headername.png
 !assets/maddsdark.png
 !assets/instagram.png
